@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SI-PINTAR RTRW Bondowoso</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Poppins,sans-serif;background:#f5f7f6}
+.hero{background:linear-gradient(135deg,#0f766e,#c9a227);color:#fff;padding:30px 20px;text-align:center}
+.hero h1{margin:10px 0 0}
+.container{max-width:1100px;margin:auto;padding:20px}
+.search{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin-top:20px}
+.card{background:#fff;border-radius:16px;padding:18px;text-align:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.08);transition:.2s}
+.card:hover{transform:translateY(-3px)}
+.card h3{margin:0;color:#0f766e}
+.footer{padding:30px;text-align:center;color:#666}
+.info{background:#fff;border-radius:16px;padding:20px;margin-top:25px}
+</style>
+</head>
+<body>
+<div class="hero">
+<h1>SI-PINTAR RTRW BONDOWOSO</h1>
+<p>Satu Klik, Pahami Ruang Kita</p>
+<p>Informasi Pola Ruang RTRW Kabupaten Bondowoso</p>
+</div>
+
+<div class="container">
+<input id="search" class="search" placeholder="Cari Kecamatan...">
+<div id="grid" class="grid"></div>
+
+<div class="info">
+<b>Tentang SI-PINTAR</b><br>
+Portal informasi publik untuk mengakses peta pola ruang RTRW Kabupaten Bondowoso.
+</div>
+</div>
+
+<div class="footer">
+DISPERKIMCIPTARU Kabupaten Bondowoso
+</div>
+
+<script>
+// GANTI URL DI BAWAH DENGAN ENDPOINT OPENSHEET DARI GOOGLE SHEET ANDA
+const DATA_URL = "PASTE_OPENSHEET_URL_DI_SINI";
+
+let master=[];
+
+async function loadData(){
+ try{
+   const res = await fetch(DATA_URL);
+   const data = await res.json();
+   master = data;
+   render('');
+ }catch(e){
+   document.getElementById('grid').innerHTML="<p>Silakan isi DATA_URL pada file index.html</p>";
+ }
+}
+
+function render(q){
+ const grid=document.getElementById('grid');
+ grid.innerHTML='';
+ master.filter(r=>(r.Kecamatan||'').toLowerCase().includes(q.toLowerCase()))
+ .forEach(r=>{
+   const c=document.createElement('div');
+   c.className='card';
+   c.innerHTML=`<h3>${r.Kecamatan}</h3><small>Klik untuk melihat peta</small>`;
+   c.onclick=()=>window.open(r.Link,'_blank');
+   grid.appendChild(c);
+ });
+}
+
+document.getElementById('search').addEventListener('input',e=>render(e.target.value));
+loadData();
+</script>
+</body>
+</html>
